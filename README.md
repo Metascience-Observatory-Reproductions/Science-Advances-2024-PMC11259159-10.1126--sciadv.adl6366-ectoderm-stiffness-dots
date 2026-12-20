@@ -66,7 +66,7 @@ wrote compare.csv (1307 plotted dots; tolerance 0.002 pt)
 
 ## Dataset
 
-The stiffness panels are box plots, one box per genotype and tissue, with every measurement drawn as a dot jittered sideways; the value is the dot's height on the axis "Effective stiffness (Pa·m)".
+The stiffness panels are box plots, one box per genotype and tissue, with every measurement drawn as a dot jittered sideways; the value is the dot's height on the axis "Effective stiffness (Pa·m)". The fig. S1, S5, S6 and S11 legends below are quoted from the supplementary PDF `sciadv.adl6366_sm.pdf`, which is not part of the article XML.
 
 - fig. S1 legend: "(D) Effective stiffness values of data shown in Fig. 1B (two-tailed unpaired Student's t-test, ****P < 0.0001)." Fig. 1 caption: "(B) Slice views of the 20 somite (som.) stage pCX-NLS:Cre;mTmG limb bud stiffness map (n = 5)."
 - fig. S5 legend: "(A) Effective stiffness values of data shown in in Fig. 1B and Fig. 2A (two-tailed unpaired Student's t-test, ****P < 0.0001)." fig. S6 legend: "(D) Effective stiffness values of data shown in Fig. 1B and Fig. 3A (two-tailed unpaired Student's t-test, ****P < 0.0001)."
