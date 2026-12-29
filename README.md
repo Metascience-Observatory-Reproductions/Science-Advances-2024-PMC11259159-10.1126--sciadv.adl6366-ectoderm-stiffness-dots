@@ -303,6 +303,7 @@ cover the rest of the reproduction.
 | `compare.csv` | published, generated and difference for every dot |
 | `checks.py` | cross-figure identities, the listed shifts, box means, t-tests, stream use |
 | `make_overlays.py`, `overlays/` | the published panels with the reproduced dots marked |
+| `fetch_sources.py` | downloads the published PDFs that the figure scripts read into `sources/` (public PMC Open Access copy, SHA-256 checked); the scripts call it themselves |
 | `requirements.txt` | Python packages |
 | `rngdetect_replay_kit/` | the `rngdetect` replay kit: `published_values.csv` (each matched value with its sheet and cell), `replay.py`, `replay.m` (MATLAB/Octave), and the `compare.csv` they write |
 
@@ -310,11 +311,11 @@ cover the rest of the reproduction.
 
 ```
 pip install -r requirements.txt
-python extract_figure_points.py   # needs the two PDFs in sources/
+python extract_figure_points.py   # first downloads what it reads into sources/ (fetch_sources.py)
 python replay.py
 python checks.py
 octave --no-gui --quiet replay.m
-python make_overlays.py           # needs the two PDFs in sources/
+python make_overlays.py   # first downloads what it reads into sources/ (fetch_sources.py)
 cd rngdetect_replay_kit && python replay.py && octave --no-gui --quiet replay.m
 ```
 

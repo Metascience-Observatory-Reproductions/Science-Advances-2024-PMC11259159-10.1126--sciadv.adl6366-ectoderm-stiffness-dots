@@ -32,6 +32,10 @@ from pathlib import Path
 import fitz  # PyMuPDF
 import numpy as np
 
+import fetch_sources
+
+fetch_sources.fetch()   # downloads what this script reads into sources/, if it is not there
+
 HERE = Path(__file__).resolve().parent
 ART = HERE / "sources" / "10.1126--sciadv.adl6366.pdf"
 SUP = HERE / "sources" / "sciadv.adl6366_sm.pdf"
