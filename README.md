@@ -2,10 +2,20 @@
 
 **Summary**
 
-- 907 plotted dots in seven box-plot and scatter panels (figs. S1D, S5A, S6D, S11C and Fig. 4C, 4F) sit exactly where MATLAB's default random stream (`rng('default')`, the Mersenne Twister seeded with 5489) puts them: 338 distinct values, several of them drawn in more than one figure. The largest difference is 8.2e-4 pt on the page.
-- The effective stiffness dots of four groups are simple functions of `rand` draws, mostly consecutive (the program under "Finding" lists the dots that take draws out of order or from outside their block): for example `0.52e-3 + 0.38e-3*u` for all 36 pCX-NLS:Cre;mTmG ectoderm dots (draws 158-193), and `f*(0.70 + 0.30*u)` with one factor `f` per block of dots for the T:Cre;Fn<sup>f/f</sup> mesoderm. The fig. S11C YAP nuclear/cytoplasmic ratios of the two Wnt5a<sup>+/-</sup> groups are `0.5 + 0.4*u` from a second start of the same stream.
-- The paper presents these dots as measurements: "Effective stiffness values of data shown in Fig. 1B" (fig. S1 legend), from bead displacements "fitted using a Zener model with a serial dashpot in MATLAB to extract the stiffness value" (Materials and Methods), with t-tests reported on them. It does not say that any values were simulated.
-- The red line across each box is the mean of exactly these plotted dots (to 0.000 pt), and Fig. 4F plots the fig. S5A mesoderm values dot for dot as the stiffness of each cell.
+- **The clearest case.** One line of MATLAB gives all 36 control ectoderm (pCX-NLS:Cre;mTmG) stiffness values of fig. S5A, in the order they are drawn: `rng('default'); u = rand(1, 194); 0.52e-3 + 0.38e-3*u(159:194)`. The largest difference is 1.8e-4 pt on the page.
+- **Overall.** Counting each value once, 338 of the 365 stiffness values and YAP ratios in the six matching groups of figs. S5A and S11C match MATLAB's default random stream (the Mersenne Twister seeded with 5489). Leaving out every dot that takes its random number from another place in the sequence, 310 of the 365 still match in strict order.
+- **Same values in other figures.** Figs. S1D and S6D, and the horizontal positions of Fig. 4C and the green dots of Fig. 4F, plot these stiffness values again. Counting every time a value is drawn, 907 dots match.
+- **What does not match.** The cell diffusivity values (vertical positions of Fig. 4C and 4F), both T:Cre;R26-Fn-mScarlet groups and both Wnt5a<sup>-/-</sup> groups.
+- **What the paper says.** It presents the stiffness values as measurements: "Effective stiffness values of data shown in Fig. 1B" (fig. S1 legend), from bead displacements "fitted using a Zener model with a serial dashpot in MATLAB to extract the stiffness value" (Materials and Methods), with t-tests reported on them. We found no statement that any values were simulated or had random numbers added.
+
+**What each dot's position shows**
+
+| Figure | Vertical position (y value) | Horizontal position (x value) |
+|---|---|---|
+| S1D, S5A, S6D | Stiffness: **matches the generator** (not the two T:Cre;R26-Fn-mScarlet boxes in S6D) | Only spreads the dots so they do not overlap. Follows a fixed rule without random numbers, **not an issue** |
+| S11C | YAP ratio: **matches** in the two Wnt5a<sup>+/-</sup> boxes, not in the two Wnt5a<sup>-/-</sup> boxes | Only spreads the dots. Same fixed rule, **not an issue** |
+| 4C, and 4F green dots | Cell diffusivity: no match | Stiffness: **matches** |
+| 4F red dots | Cell diffusivity: no match | Stiffness: no match |
 
 ## Paper
 
@@ -66,7 +76,7 @@ wrote compare.csv (1307 plotted dots; tolerance 0.002 pt)
 
 ## Dataset
 
-The stiffness panels are box plots, one box per genotype and tissue, with every measurement drawn as a dot jittered sideways; the value is the dot's height on the axis "Effective stiffness (Pa·m)". The fig. S1, S5, S6 and S11 legends below are quoted from the supplementary PDF `sciadv.adl6366_sm.pdf`, which is not part of the article XML.
+The stiffness panels are box plots, one box per genotype and tissue, with one dot per value, spread sideways so that dots do not overlap; the value is the dot's height on the axis "Effective stiffness (Pa·m)". The fig. S1, S5, S6 and S11 legends below are quoted from the supplementary PDF `sciadv.adl6366_sm.pdf`, which is not part of the article XML.
 
 - fig. S1 legend: "(D) Effective stiffness values of data shown in Fig. 1B (two-tailed unpaired Student's t-test, ****P < 0.0001)." Fig. 1 caption: "(B) Slice views of the 20 somite (som.) stage pCX-NLS:Cre;mTmG limb bud stiffness map (n = 5)."
 - fig. S5 legend: "(A) Effective stiffness values of data shown in in Fig. 1B and Fig. 2A (two-tailed unpaired Student's t-test, ****P < 0.0001)." fig. S6 legend: "(D) Effective stiffness values of data shown in Fig. 1B and Fig. 3A (two-tailed unpaired Student's t-test, ****P < 0.0001)."
@@ -78,35 +88,22 @@ The stiffness panels are box plots, one box per genotype and tissue, with every 
 
 ## Finding
 
-Every reproduced value comes from this program (MATLAB; it also runs in GNU Octave, where `rng('default')` is a different state, so the numbers match only in MATLAB or with `replay.m`'s state file):
+The code below is MATLAB. It also runs in GNU Octave, but Octave's `rng('default')` is a different state, so the numbers match only in MATLAB or with the state file that `replay.m` loads.
+
+### Fig. S5A: y values (stiffness)
+
+The four boxes all come from one run of random numbers:
 
 ```matlab
-% Run 1: the effective stiffness values (Pa*m) of figs. S1D, S5A, S6D and Fig. 4C, 4F
-rng('default');                     % a fresh MATLAB session: Mersenne Twister, seed 5489
-u = rand(1, 490);                   % u(1) is stream position 0
+rng('default');      % MATLAB's default start (seed 5489)
+u = rand(1, 490);    % one run of random numbers for all four boxes
 
-% T:Cre;Fnf/f;mTmG ectoderm (fig. S5A): 29 dots from draws u(31:59),
-% one factor for dots 1-9, one for dots 10-18 and one for dots 19-29
-f = [1.146475e-3*ones(1, 9), 1.07663e-3*ones(1, 9), 1.17699e-3*ones(1, 11)];
-d = 31:59;
-d(25) = 60;                         % dot 25 takes the draw after the block
-fn_ecto = f .* (0.43 + 0.36*u(d));
+% Box 1, control ectoderm: all 36 plotted y values match
+ecto = 0.52e-3 + 0.38e-3*u(159:194);
 
-% T:Cre;Fnf/f;mTmG mesoderm (fig. S5A, and the x positions of Fig. 4F, green):
-% 86 dots from draws u(61:146), factors for dots 1-19, 20-57 and 58-86
-f = [1.146475e-3*ones(1, 19), 1.07663e-3*ones(1, 38), 1.17699e-3*ones(1, 29)];
-d = 61:146;
-d([5 6 20 21]) = d([20 21 5 6]);    % dots 5, 6 and 20, 21 trade draws
-d([27 28 31 32]) = d([31 32 27 28]);% dots 27, 28 and 31, 32 trade draws
-d([42 46]) = d([46 42]);            % dots 42 and 46 trade draws
-d(11:14) = 147:150;                 % dots 11-14 take the four draws after the block
-fn_meso = f .* (0.70 + 0.30*u(d));
-
-% pCX-NLS:Cre;mTmG ectoderm (figs. S1D, S5A, S6D): 36 dots from draws u(159:194)
-pcx_ecto = 0.52e-3 + 0.38e-3*u(159:194);
-
-% pCX-NLS:Cre;mTmG mesoderm (figs. S5A, S6D): 140 dots from draws u(351:490),
-% each on its own level (0.02 + 0.05*k)*1e-3; the levels k are read from fig. S5A
+% Box 2, control mesoderm: 139 of 140 y values match.
+% Each dot is a fixed level (set by k) plus a random number.
+% Dot 42 (k = 27) is the one that does not match
 k = [17 13 28 21 20 16 24 17 17 13 16 20 20 24 24 24 17 24 24 20 ...
      20 17 16 20 16 28 17 16 24 21 16 17 28 20 17 16 20 28 21 21 ...
      26 27 17 24 16 17 24 16 20 16 20 20 24 20 17 17 24 20 17 17 ...
@@ -114,34 +111,114 @@ k = [17 13 28 21 20 16 24 17 17 13 16 20 20 24 24 24 17 24 24 20 ...
      24 17 24 17 24 24 24 20 20 24 20 20 20 20 24 24 17 24 24 24 ...
      16 20 24 17 24 20 17 20 20 24 17 24 20 20 16 20 24 16 20 20 ...
      20 20 16 20 16 16 20 20 20 20 16 16 13 20 16 20 16 20 14 20];
-pcx_meso = (0.02 + 0.05*k)*1e-3 + 0.58e-3*u(351:490);
+meso = (0.02 + 0.05*k)*1e-3 + 0.58e-3*u(351:490);
 
-% fig. S1D plots the same mesoderm values with 22 dots in another order
+% Boxes 3 and 4, T:Cre;Fnf/f: the dots come in three blocks,
+% and both boxes use the same three scale factors
+s = [1.146475e-3 1.07663e-3 1.17699e-3];
+
+% Box 3, ectoderm: 22 of 29 y values match
+i = 31:59;
+i(25) = 60;                        % one dot uses the next number
+f = s([1*ones(1,9) 2*ones(1,9) 3*ones(1,11)]);
+fn_ecto = f .* (0.43 + 0.36*u(i));
+
+% Box 4, mesoderm: 82 of 86 y values match
+i = 61:146;
+i([5 6 20 21]) = [80 81 65 66];    % these dots swap numbers
+i([27 28 31 32]) = [91 92 87 88];
+i([42 46]) = [106 102];
+i(11:14) = 147:150;                % these use the next four numbers
+f = s([1*ones(1,19) 2*ones(1,38) 3*ones(1,29)]);
+fn_meso = f .* (0.70 + 0.30*u(i));
+```
+
+Figs. S1D and S6D plot the same control values again (`ecto` and `meso`). Fig. S1D draws 22 of the `meso` dots in another order:
+
+```matlab
 s1d = 1:140;
 s1d([4 59 9 22 14 31 46 78 55 82 69 108 13 65 26 41 10 97 17 15 52 38]) = ...
     [59 4 22 9 31 14 78 46 82 55 108 69 65 13 41 26 97 17 10 52 38 15];
-pcx_meso_s1d = pcx_meso(s1d);
-
-% Fig. 4C (x positions, black): the mesoderm values sorted by size; 138 of these 140 are
-% Fig. 4C dots, which have 1.5512e-3 (fig. S1D dot 28) in place of 0.9512e-3 and
-% 1.8830e-3 in place of 1.8802e-3
-fig4c = sort(pcx_meso);
-
-% Run 2: the YAP nuclear/cytoplasmic ratios of fig. S11C, a second fresh session
-rng('default');
-w = rand(1, 200);
-d = 101:137;                        % Wnt5a+/- anterior: 37 dots
-d([7 12 15 19 21 23 29 34 36]) = [177 161 179 183 169 185 168 178 200];
-yap_ant = 0.5 + 0.4*w(d);
-d = 138:174;                        % Wnt5a+/- posterior: 37 dots
-d([21 30 31 32]) = [146 134 180 187];
-yap_post = 0.5 + 0.4*w(d);
+meso_s1d = meso(s1d);              % 138 of 140 y values match
 ```
 
-- **Ranges.** pCX ectoderm: uniform between 0.52e-3 and 0.90e-3 Pa·m. pCX mesoderm: one of nine levels {0.67, 0.72, 0.82, 0.87, 1.02, 1.07, 1.22, 1.32, 1.42}e-3 plus a uniform 0-0.58e-3. T:Cre;Fn<sup>f/f</sup> ectoderm and mesoderm: 43-79 % and 70-100 % of a factor `f` (1.146475e-3, 1.07663e-3 or 1.17699e-3, one per block of consecutive dots: 9/9/11 ectoderm dots, 19/38/29 mesoderm dots). YAP ratios: uniform between 0.5 and 0.9.
-- **Stream positions** (0-based, MATLAB index + 1): Fn<sup>f/f</sup> ectoderm 30-59, Fn<sup>f/f</sup> mesoderm 60-149, pCX ectoderm 158-193, pCX mesoderm 350-489, all from one start of the stream; the YAP ratios use positions 100-199 of a second start.
+### Fig. S5A: x values (sideways spread)
+
+These carry no data and are not an issue. They only move dots of similar height apart so that they do not overlap. They use no random numbers: each box is cut into rows of equal height, and the dots in a row are spaced evenly in drawing order.
+
+```matlab
+% x values: even spacing so the dots don't overlap.
+% No random numbers are used here, and this is not an issue
+y = {ecto, meso, fn_ecto, fn_meso};
+start  = [0.512 0.701 0.451 0.719]*1e-3;       % bottom of the first row
+height = [0.0376 0.1199 0.0368 0.0462]*1e-3;   % height of each row
+for b = 1:4
+    row = floor((y{b} - start(b))/height(b));
+    for r = unique(row)
+        dots = find(row == r);
+        n = numel(dots);
+        w = 0.48*(1 - exp(-0.1*(n-1)));        % fuller rows are wider
+        x{b}(dots) = b + w*linspace(-0.5, 0.5, n);
+    end
+end
+```
+
+For boxes 1 and 2 this gives the x values of all 176 dots. For boxes 3 and 4, use the published y values in place of `fn_ecto` and `fn_meso`: a few of the computed y values there do not match, and one wrong height shifts its whole row. `check_x_spacing.py` applies the rule to the published y values of all 14 boxes of figs. S1D, S5A, S6D and S11C and reproduces the x positions of all 953 dots. The row positions and the width were fitted to the figures.
+
+### Fig. 4C and 4F: x values (stiffness)
+
+These are the stiffness values of boxes 2 and 4 again, so no new random numbers are needed:
+
+```matlab
+% Fig. 4C, black dots, smallest to largest: 138 of 140 x values match
+fig4c_x = sort(meso);
+
+% Fig. 4F, green dots, order as in fig. S5A: 82 of 86 x values match
+fig4f_x = fn_meso;
+```
+
+The y values are cell diffusivity. The paper says this was measured separately: individual cell nuclei were tracked in live 3D light-sheet movies, and each cell's diffusivity was calculated from how far it moved (its squared displacement divided by six times the elapsed time). These values did not match the generator.
+
+### Fig. S11C: y values (YAP ratio)
+
+These start again from the same seed, so they reuse some of the random numbers above:
+
+```matlab
+rng('default');      % the same start again
+w = rand(1, 200);
+
+% Wnt5a+/- anterior: 25 of 37 y values match
+i = 101:137;
+i([7 12 15 19 21 23 29 34 36]) = ...
+    [177 161 179 183 169 185 168 178 200];
+yap_ant = 0.5 + 0.4*w(i);
+
+% Wnt5a+/- posterior: 34 of 37 y values match
+i = 138:174;
+i([21 30 31 32]) = [146 134 180 187];
+yap_post = 0.5 + 0.4*w(i);
+```
+
+### Notes on the code
+
+- **Ranges.** pCX ectoderm: uniform between 0.52e-3 and 0.90e-3 Pa·m. pCX mesoderm: one of nine levels (next table) plus a uniform 0-0.58e-3. T:Cre;Fn<sup>f/f</sup> ectoderm and mesoderm: 43-79 % and 70-100 % of a factor `f` (1.146475e-3, 1.07663e-3 or 1.17699e-3, one per block of consecutive dots: 9/9/11 ectoderm dots, 19/38/29 mesoderm dots). YAP ratios: uniform between 0.5 and 0.9.
+- **Stream positions** (0-based: the MATLAB index minus 1): Fn<sup>f/f</sup> ectoderm 30-59, Fn<sup>f/f</sup> mesoderm 60-149, pCX ectoderm 158-193, pCX mesoderm 350-489, all from one start of the stream; the YAP ratios use positions 100-199 of a second start.
 - **Repeated values.** The pCX groups are the same values in figs. S1D, S5A and S6D; fig. S1D draws 22 of the mesoderm dots in another order. Fig. 4C's x positions are the mesoderm values sorted, except for 1.5512e-3 (observation 2) and 1.8830e-3 (pCX mesoderm dot 42, under "Not explained"); Fig. 4F's green x positions are the fig. S5A Fn<sup>f/f</sup> mesoderm values in the same order.
-- **Levels.** The mesoderm level is not generated by this stream: it is read from each dot as published − 0.58e-3·u. For 139 of the 140 dots it falls on the grid (0.02 + 0.05k)e-3 to within 0.002 pt; a dot that did not come from this recipe would land on the grid (spacing 1.98 pt in fig. S5A) only about 1 time in 500.
+- **Levels.** The levels of the control mesoderm (`k` in the code) are not generated by this stream. They were worked out from the plotted dots: subtracting 0.58e-3·u from each published value leaves one of nine values, to within 0.002 pt, for 139 of the 140 dots.
+
+  | Level (×10⁻³ Pa·m) | k | Dots |
+  |---|---|---|
+  | 0.67 | 13 | 4 |
+  | 0.72 | 14 | 1 |
+  | 0.82 | 16 | 21 |
+  | 0.87 | 17 | 24 |
+  | 1.02 | 20 | 45 |
+  | 1.07 | 21 | 4 |
+  | 1.22 | 24 | 35 |
+  | 1.32 | 26 | 1 |
+  | 1.42 | 28 | 4 |
+
+  The remaining dot is number 42, which does not match; `k` = 27 there is only the nearest level. Choosing a level for each dot does not explain the match: the levels are 1.98 pt apart in fig. S5A, so a dot unrelated to the generator would fall within 0.002 pt of one only about 1 time in 500.
 - The paper does not say that any of these values were simulated.
 
 See "How to reproduce" for running and checking it.
@@ -219,7 +296,7 @@ Fig. 4C and 4F of Zhu et al. 2024 (CC BY-NC 4.0), with markers added.
 
 - **Not reproduced dots in matched groups** (8 distinct values): Fn<sup>f/f</sup> ectoderm dots 2 and 4; Fn<sup>f/f</sup> mesoderm dot 81; pCX mesoderm dot 42 (1.8830e-3; with level 1.37e-3 the recipe gives 1.8802e-3, 0.11 pt away; it is also Fig. 4C's largest value); fig. S11C Wnt5a<sup>+/-</sup> anterior dots 5 and 26 and posterior dots 9 and 24. They are listed in `replay.py` (`NOT_CLAIMED`) and in `compare.csv` with the note "not explained". The fixed-size shifts and factor values of observation 5 are listed there too and are not counted as reproduced.
 - **Groups with no generator match:** T:Cre;R26-Fn-mScarlet ectoderm (34 dots) and mesoderm (128 dots) of fig. S6D (and the same mesoderm values in Fig. 4F, red), the two Wnt5a<sup>-/-</sup> groups of fig. S11C, the Fig. 5B and 5C YAP dots, and the diffusivity (y) values of Fig. 4C and 4F. A CPU `rngdetect screen` of these 11 dot sequences found no generator, and a slope scan of the R26 groups and the Fig. 5 dots against the first 20,000 draws of seed 5489 found no run of draws.
-- **The mesoderm levels.** Where the ten levels of the pCX mesoderm dots come from.
+- **The mesoderm levels.** What the nine levels of the pCX mesoderm dots are. They could be real measurements with a random number added to each. They show no relationship with the dot's own random number or with the drawing order, and no clear one with the cell diffusivity in Fig. 4C.
 - **Reordered and extra draws.** Why some dots take draws from other positions (the trades and the draws after each block), why fig. S1D plots 22 mesoderm dots in another order, and why the stream positions 0-29, 150-157 and 194-349 appear in no dot. Possible explanations include edits of the plotted data after generation, or draws used by other code that are not plotted.
 
 ## Open checks
@@ -231,8 +308,9 @@ Fig. 4C and 4F of Zhu et al. 2024 (CC BY-NC 4.0), with markers added.
 ## Status
 
 - Found with `rngdetect` version 0.6.1 (PMC Open Access supplementary-file screen of `sciadv.adl6366_sm.pdf`, 2026-12-20).
-- Reviewer verdict: *pending*.
-- The authors and the journal have not been contacted.
+- Reviewed by a person on 2026-12-27 and again on 2027-01-02.
+- The authors were emailed on 2026-12-27 and replied on 2026-12-30.
+- Finding page: [metascienceobservatory.org](https://metascienceobservatory.org/scaling-forensic-metascience/findings/papers/10.1126--sciadv.adl6366).
 - This repository documents a reproducible numerical match and does not establish how or why the values entered the paper.
 
 ## About this reproduction
@@ -244,7 +322,7 @@ Fig. 4C and 4F of Zhu et al. 2024 (CC BY-NC 4.0), with markers added.
 > them and compare the output with the published values.
 >
 > The match was replayed independently and reviewed against the paper's text. The scripts and
-> this write-up were prepared with AI assistance (Claude Opus 5.5); `replay.py` fails unless every
+> this write-up were prepared with AI assistance (Claude Opus 5.5 and 5.6); `replay.py` fails unless every
 > cell it reports as reproduced equals the published value, and any published cell that does
 > not reproduce is listed under "Not explained".
 >
@@ -301,6 +379,7 @@ cover the rest of the reproduction.
 | `replay.py` | regenerates the values with NumPy and compares every dot; writes `compare.csv` |
 | `replay.m`, `mt19937_seed5489_state.txt` | the same in MATLAB / GNU Octave |
 | `compare.csv` | published, generated and difference for every dot |
+| `check_x_spacing.py` | reproduces the sideways positions of the box-plot dots from the fixed spacing rule |
 | `checks.py` | cross-figure identities, the listed shifts, box means, t-tests, stream use |
 | `make_overlays.py`, `overlays/` | the published panels with the reproduced dots marked |
 | `fetch_sources.py` | downloads the published PDFs that the figure scripts read into `sources/` (public PMC Open Access copy, SHA-256 checked); the scripts call it themselves |
@@ -314,6 +393,7 @@ pip install -r requirements.txt
 python extract_figure_points.py   # first downloads what it reads into sources/ (fetch_sources.py)
 python replay.py
 python checks.py
+python check_x_spacing.py
 octave --no-gui --quiet replay.m
 python make_overlays.py   # first downloads what it reads into sources/ (fetch_sources.py)
 cd rngdetect_replay_kit && python replay.py && octave --no-gui --quiet replay.m
